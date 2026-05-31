@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GuardaContas — Sistema de Proteção de Contas</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#efefed;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --success-bg:#f0fdf4;--success:#16a34a;--success-border:#bbf7d0;
+  --warn-bg:#fffbeb;--warn:#d97706;--warn-border:#fde68a;
+  --danger-bg:#fef2f2;--danger:#dc2626;--danger-border:#fecaca;
+  --info-bg:#eff6ff;--info:#2563eb;--info-border:#bfdbfe;
+  --radius:8px;--radius-lg:12px;
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f5f5f5;--text2:#aaa;--text3:#777;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+    --success-bg:#052e16;--success:#4ade80;--success-border:#166534;
+    --warn-bg:#1c1400;--warn:#fbbf24;--warn-border:#854d0e;
+    --danger-bg:#1f0000;--danger:#f87171;--danger-border:#991b1b;
+    --info-bg:#0c1a3a;--info:#60a5fa;--info-border:#1d4ed8;
+  }
+}
+body{font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg3);min-height:100vh}
+.app{max-width:1100px;margin:0 auto;padding:24px 20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px}
+.topbar-title{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.topbar-title i{font-size:22px;color:var(--info)}
+.topbar-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.tabs{display:flex;gap:2px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:6px;margin-bottom:20px;flex-wrap:wrap}
+.tab{background:none;border:none;border-radius:var(--radius);padding:8px 16px;font-size:13px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.tab:hover{background:var(--bg2)}
+.tab.on{background:var(--bg2);color:var(--text);font-weight:500}
+.panel{display:none}.panel.on{display:block}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.metric{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.mlabel{font-size:12px;color:var(--text2);margin-bottom:6px}
+.mval{font-size:26px;font-weight:600}
+.mval.d{color:var(--danger)}.mval.w{color:var(--warn)}.mval.s{color:var(--success)}.mval.i{color:var(--info)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.card-head:hover{background:var(--bg2)}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.av-blue{background:var(--info-bg);color:var(--info)}
+.av-green{background:var(--success-bg);color:var(--success)}
+.av-warn{background:var(--warn-bg);color:var(--warn)}
+.av-danger{background:var(--danger-bg);color:var(--danger)}
+.uname{font-size:14px;font-weight:500}
+.uinfo{font-size:12px;color:var(--text2);margin-top:2px}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-ok{background:var(--success-bg);color:var(--success);border:0.5px solid var(--success-border)}
+.b-warn{background:var(--warn-bg);color:var(--warn);border:0.5px solid var(--warn-border)}
+.b-danger{background:var(--danger-bg);color:var(--danger);border:0.5px solid var(--danger-border)}
+.b-info{background:var(--info-bg);color:var(--info);border:0.5px solid var(--info-border)}
+.b-gray{background:var(--bg2);color:var(--text2);border:0.5px solid var(--border)}
+.card-body{border-top:0.5px solid var(--border);padding:14px 16px;display:none}
+.card-body.open{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.field-label{font-size:11px;color:var(--text2);margin-bottom:2px}
+.field-val{font-size:13px;font-weight:500}
+.check-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chk{font-size:11px;padding:3px 9px;border-radius:20px;border:0.5px solid;display:flex;align-items:center;gap:3px;cursor:pointer}
+.chk-ok{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+.chk-no{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-size:12px;padding:6px 14px;border-radius:var(--radius);cursor:pointer;border:0.5px solid;display:flex;align-items:center;gap:5px;font-family:var(--font);transition:opacity .15s}
+.btn:hover{opacity:.8}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border)}
+.btn-info{background:var(--info-bg);color:var(--info);border-color:var(--info-border)}
+.btn-success{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+.btn-gray{background:var(--bg2);color:var(--text2);border-color:var(--border)}
+.alert-item{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);margin-bottom:8px}
+.alert-d{background:var(--danger-bg);border:0.5px solid var(--danger-border)}
+.alert-w{background:var(--warn-bg);border:0.5px solid var(--warn-border)}
+.alert-s{background:var(--success-bg);border:0.5px solid var(--success-border)}
+.alert-i{background:var(--info-bg);border:0.5px solid var(--info-border)}
+.alert-txt{font-size:13px;line-height:1.5}
+.atd{color:var(--danger)}.atw{color:var(--warn)}.ats{color:var(--success)}.ati{color:var(--info)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;color:var(--text2);font-weight:500}
+.form-group input,.form-group select,.form-group textarea{font-size:13px;border-radius:var(--radius);border:0.5px solid var(--border2);padding:8px 10px;background:var(--bg);color:var(--text);font-family:var(--font);width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--info);box-shadow:0 0 0 2px var(--info-bg)}
+.form-group textarea{height:80px;resize:vertical}
+.slbl{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 10px}
+.scams-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.scam-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.scam-title{font-size:13px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.scam-title i{color:var(--danger)}
+.scam-desc{font-size:12px;color:var(--text2);line-height:1.55}
+.notif-preview{background:var(--bg2);border-radius:var(--radius-lg);padding:16px;margin:12px 0;white-space:pre-wrap;font-size:13px;line-height:1.65;color:var(--text);border:0.5px solid var(--border)}
+.notif-label{font-size:11px;color:var(--text2);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.send-btn{width:100%;padding:11px;font-size:13px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font);border:0.5px solid;font-weight:500}
+.btn-block-success{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+.btn-block-info{background:var(--info-bg);color:var(--info);border-color:var(--info-border)}
+.btn-block-primary{background:var(--info);color:#fff;border-color:var(--info)}
+.toast{display:none;background:var(--success-bg);border:0.5px solid var(--success-border);color:var(--success);font-size:13px;padding:10px 16px;border-radius:var(--radius);margin-top:10px;text-align:center}
+.risk-bar{height:6px;border-radius:3px;background:var(--border);margin-top:5px;overflow:hidden}
+.risk-fill{height:100%;border-radius:3px;transition:width .3s}
+.tip{font-size:12px;color:var(--text2);text-align:center;padding:10px 0}
+.empty{text-align:center;padding:32px;color:var(--text2);font-size:13px}
+.svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-bottom:14px}
+.svc-lbl{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;background:var(--bg2);padding:8px 12px;border-radius:var(--radius);border:0.5px solid var(--border)}
+.svc-lbl:hover{border-color:var(--info)}
+.svc-lbl input{width:15px;height:15px;accent-color:var(--info)}
+.hist-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.hist-row:last-child{border-bottom:none}
+.section-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:16px}
+.acc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.acc-row:last-child{border-bottom:none}
+.govrow{border-left:3px solid var(--info);padding-left:10px}
+.send-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:500px){.send-grid{grid-template-columns:1fr}}
+a{color:var(--info);text-decoration:none}
+a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title"><i class="ti ti-shield-lock"></i> GuardaContas</div>
+      <div class="topbar-sub">Sistema de proteção e monitoramento de contas — Painel do Administrador</div>
+    </div>
+    <button class="btn btn-info" onclick="openTab('cadastro')"><i class="ti ti-user-plus"></i> Novo usuário</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="openTab('painel')"><i class="ti ti-layout-dashboard"></i> Painel</button>
+    <button class="tab" onclick="openTab('usuarios')"><i class="ti ti-users"></i> Usuários</button>
+    <button class="tab" onclick="openTab('alertas')"><i class="ti ti-bell"></i> Alertas</button>
+    <button class="tab" onclick="openTab('cadastro')"><i class="ti ti-user-plus"></i> Cadastrar</button>
+    <button class="tab" onclick="openTab('golpes')"><i class="ti ti-alert-triangle"></i> Golpes</button>
+    <button class="tab" onclick="openTab('enviar')"><i class="ti ti-send"></i> Comunicar</button>
+  </div>
+
+  <!-- PAINEL -->
+  <div id="tab-painel" class="panel on">
+    <div class="metrics">
+      <div class="metric"><div class="mlabel">Usuários ativos</div><div class="mval s" id="m-total">0</div></div>
+      <div class="metric"><div class="mlabel">Em risco alto</div><div class="mval d" id="m-risco">0</div></div>
+      <div class="metric"><div class="mlabel">Alertas enviados</div><div class="mval w" id="m-alertas">0</div></div>
+      <div class="metric"><div class="mlabel">Sem 2FA</div><div class="mval d" id="m-2fa">0</div></div>
+      <div class="metric"><div class="mlabel">Contas GOV monit.</div><div class="mval i" id="m-gov">0</div></div>
+    </div>
+    <div class="slbl">Alertas críticos ativos</div>
+    <div id="painel-alertas"></div>
+    <div class="slbl">Resumo de usuários</div>
+    <div id="painel-users"></div>
+  </div>
+
+  <!-- USUÁRIOS -->
+  <div id="tab-usuarios" class="panel">
+    <div id="lista-usuarios"></div>
+  </div>
+
+  <!-- ALERTAS -->
+  <div id="tab-alertas" class="panel">
+    <div class="slbl">Todos os alertas do sistema</div>
+    <div id="todos-alertas"></div>
+  </div>
+
+  <!-- CADASTRAR -->
+  <div id="tab-cadastro" class="panel">
+    <div class="section-card">
+      <div class="slbl" style="margin-top:0">Dados pessoais</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome completo *</label><input type="text" id="f-nome" placeholder="Ex: Maria da Silva"/></div>
+        <div class="form-group"><label>CPF</label><input type="text" id="f-cpf" placeholder="000.000.000-00" maxlength="14"/></div>
+        <div class="form-group"><label>E-mail principal *</label><input type="email" id="f-email" placeholder="usuario@email.com"/></div>
+        <div class="form-group"><label>Telefone / WhatsApp</label><input type="text" id="f-tel" placeholder="(00) 00000-0000" maxlength="15"/></div>
+        <div class="form-group"><label>Cidade / Estado</label><input type="text" id="f-cidade" placeholder="Ex: Goiânia - GO"/></div>
+        <div class="form-group"><label>Perfil de risco</label>
+          <select id="f-risco">
+            <option value="baixo">Baixo — jovem, familiarizado com tech</option>
+            <option value="medio" selected>Médio — uso moderado de internet</option>
+            <option value="alto">Alto — idoso ou pouco familiarizado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="slbl">Contas monitoradas</div>
+      <div class="svcgrid" id="contas-check"></div>
+
+      <div class="slbl">Portais GOV utilizados</div>
+      <div class="alert-item alert-i" style="margin-bottom:10px">
+        <i class="ti ti-building-bank" style="font-size:16px;color:var(--info);flex-shrink:0"></i>
+        <div class="alert-txt ati" style="font-size:12px">Marque os portais do governo que este usuário acessa. Esses canais são alvos frequentes de golpistas.</div>
+      </div>
+      <div class="svcgrid" id="gov-check"></div>
+
+      <div class="slbl">Observações</div>
+      <div class="form-group" style="margin-bottom:14px">
+        <textarea id="f-obs" placeholder="Situação especial, golpe sofrido anteriormente, vulnerabilidades conhecidas..."></textarea>
+      </div>
+      <button class="send-btn btn-block-primary" onclick="cadastrarUsuario()">
+        <i class="ti ti-user-plus"></i> Cadastrar usuário e gerar análise de risco
+      </button>
+      <div class="toast" id="toast-cad"><i class="ti ti-check"></i> Usuário cadastrado com sucesso!</div>
+    </div>
+  </div>
+
+  <!-- GOLPES -->
+  <div id="tab-golpes" class="panel">
+    <div class="alert-item alert-d" style="margin-bottom:16px">
+      <i class="ti ti-alert-circle" style="font-size:20px;color:var(--danger);flex-shrink:0"></i>
+      <div class="alert-txt atd">
+        <strong>Atenção:</strong> Use este catálogo para orientar seus usuários. Compartilhe as informações via WhatsApp ou e-mail usando a aba <em>Comunicar</em>.
+      </div>
+    </div>
+    <div class="scams-grid" id="scams-container"></div>
+
+    <div class="slbl">Checklist de prevenção — oriente seus usuários</div>
+    <div class="section-card">
+      <div id="checklist-container"></div>
+    </div>
+
+    <div class="slbl">Links oficiais de segurança</div>
+    <div class="section-card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
+        <div><i class="ti ti-external-link" style="color:var(--info);margin-right:4px"></i><a href="https://haveibeenpwned.com" target="_blank">HaveIBeenPwned</a> — verificar vazamentos</div>
+        <div><i class="ti ti-external-link" style="color:var(--info);margin-right:4px"></i><a href="https://gov.br" target="_blank">Gov.br</a> — acesso oficial</div>
+        <div><i class="ti ti-external-link" style="color:var(--info);margin-right:4px"></i><a href="https://www.registrobr.br/alerta" target="_blank">Registro.br Alerta</a> — phishing BR</div>
+        <div><i class="ti ti-external-link" style="color:var(--info);margin-right:4px"></i><a href="https://www.consumidor.gov.br" target="_blank">Consumidor.gov.br</a> — denúncias</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMUNICAR -->
+  <div id="tab-enviar" class="panel">
+    <div class="section-card">
+      <div class="slbl" style="margin-top:0">Enviar comunicado</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Destinatário</label>
+          <select id="dest-select" onchange="previewMsg()"></select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de alerta</label>
+          <select id="tipo-select" onchange="previewMsg()">
+            <option value="golpe">Alerta de golpe em circulação</option>
+            <option value="senha">Troca de senha urgente</option>
+            <option value="2fa">Ativar autenticação de dois fatores</option>
+            <option value="vazamento">Dados vazados detectados</option>
+            <option value="gov">Alerta de fraude em conta GOV</option>
+            <option value="pix">Golpe do PIX identificado</option>
+            <option value="phishing">Cuidado com e-mail falso</option>
+            <option value="custom">Mensagem personalizada</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="custom-msg-wrap" style="display:none;margin-bottom:10px">
+        <label>Mensagem personalizada</label>
+        <textarea id="custom-msg" placeholder="Escreva sua mensagem..." oninput="previewMsg()"></textarea>
+      </div>
+      <div class="notif-label"><i class="ti ti-message-circle" style="margin-right:4px"></i>Prévia da mensagem</div>
+      <div class="notif-preview" id="msg-preview">Selecione um usuário e tipo de alerta.</div>
+      <div class="send-grid">
+        <button class="send-btn btn-block-success" onclick="simEnviar('whatsapp')">
+          <i class="ti ti-brand-whatsapp"></i> Enviar via WhatsApp
+        </button>
+        <button class="send-btn btn-block-info" onclick="simEnviar('email')">
+          <i class="ti ti-mail"></i> Enviar via E-mail
+        </button>
+      </div>
+      <div class="toast" id="toast-send"></div>
+    </div>
+
+    <div class="slbl">Histórico de comunicados</div>
+    <div class="section-card">
+      <div id="hist-container"><div class="tip">Nenhum comunicado enviado ainda.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVCS=[
+  {id:'google',name:'Google',icon:'ti-brand-google'},
+  {id:'facebook',name:'Facebook',icon:'ti-brand-facebook'},
+  {id:'instagram',name:'Instagram',icon:'ti-brand-instagram'},
+  {id:'whatsapp',name:'WhatsApp',icon:'ti-brand-whatsapp'},
+  {id:'twitter',name:'X / Twitter',icon:'ti-brand-twitter'},
+  {id:'microsoft',name:'Microsoft',icon:'ti-brand-windows'},
+  {id:'amazon',name:'Amazon',icon:'ti-brand-amazon'},
+  {id:'apple',name:'Apple ID',icon:'ti-brand-apple'},
+  {id:'mercadolivre',name:'Mercado Livre',icon:'ti-shopping-cart'},
+  {id:'nubank',name:'Nubank',icon:'ti-credit-card'},
+  {id:'banco',name:'App do banco',icon:'ti-building-bank'},
+  {id:'correios',name:'Correios',icon:'ti-package'},
+  {id:'ifood',name:'iFood',icon:'ti-tools-kitchen-2'},
+  {id:'linkedin',name:'LinkedIn',icon:'ti-brand-linkedin'}
+];
+const GOVS=[
+  {id:'govbr',name:'Gov.br (login único)'},
+  {id:'inss',name:'INSS / Meu INSS'},
+  {id:'receita',name:'Receita Federal'},
+  {id:'caixa',name:'Caixa Econômica'},
+  {id:'detran',name:'DETRAN'},
+  {id:'sus',name:'ConecteSUS'},
+  {id:'fgts',name:'FGTS Digital'},
+  {id:'tse',name:'TSE / e-Título'},
+  {id:'sigepe',name:'SIGEPE (servidor)'},
+  {id:'esocial',name:'eSocial'}
+];
+const SCAMS=[
+  {icon:'ti-phone-call',title:'Golpe do INSS / Gov.br',desc:'Falsos servidores ligam pedindo dados ou acesso remoto para "regularizar" benefícios. Nunca forneça senhas por telefone.'},
+  {icon:'ti-mail-off',title:'Phishing por e-mail',desc:'E-mails falsos imitando bancos, Correios ou Receita Federal pedindo senha ou CPF. Verifique sempre o remetente real.'},
+  {icon:'ti-currency-real',title:'Golpe do PIX',desc:'Transferências urgentes pedidas por "familiar em apuros" via WhatsApp clonado. Confirme sempre por ligação direta.'},
+  {icon:'ti-screen-share',title:'Falso suporte técnico',desc:'Ligam dizendo que o computador tem vírus e pedem acesso remoto via TeamViewer ou AnyDesk. Nunca permita.'},
+  {icon:'ti-brand-whatsapp',title:'Clonagem de WhatsApp',desc:'Golpista pede código de verificação e assume a conta. Ative o PIN de duas etapas no WhatsApp imediatamente.'},
+  {icon:'ti-file-invoice',title:'Boleto falso',desc:'Boletos com código de barras adulterado. Sempre copie o código diretamente do site oficial ou app do banco.'},
+  {icon:'ti-building-community',title:'Falsa central bancária',desc:'Ligam se passando pelo banco pedindo para "transferir para conta segura". Bancos nunca pedem isso.'},
+  {icon:'ti-briefcase',title:'Golpe do emprego falso',desc:'Vagas falsas que pedem depósito para "kit de trabalho" ou dados pessoais. Empresas legítimas não cobram.'},
+  {icon:'ti-gift',title:'Golpe do prêmio / sorteio',desc:'"Você ganhou!" seguido de pedido de taxa para liberar prêmio. Não existe prêmio real nesse modelo.'},
+  {icon:'ti-heart-handshake',title:'Golpe do amor (romance)',desc:'Relacionamento online que evolui para pedido de dinheiro ou dados. Nunca envie valores para quem não conhece pessoalmente.'}
+];
+const CHECKLIST=[
+  {icon:'ti-lock',text:'Use senhas únicas e longas para cada conta (mínimo 12 caracteres)'},
+  {icon:'ti-device-mobile',text:'Ative autenticação de dois fatores (2FA) em todas as contas'},
+  {icon:'ti-mail-check',text:'Mantenha o e-mail e telefone de recuperação atualizados'},
+  {icon:'ti-apps-off',text:'Revise e remova apps de terceiros conectados às suas contas'},
+  {icon:'ti-eye-check',text:'Monitore logins de dispositivos desconhecidos regularmente'},
+  {icon:'ti-key',text:'Use um gerenciador de senhas (Bitwarden, 1Password, KeePass)'},
+  {icon:'ti-shield-check',text:'Verifique vazamentos em haveibeenpwned.com periodicamente'},
+  {icon:'ti-link-off',text:'Nunca clique em links recebidos por e-mail ou SMS sem verificar'},
+  {icon:'ti-phone-check',text:'Confirme solicitações de dinheiro por ligação direta à pessoa'},
+  {icon:'ti-building-bank',text:'Acesse bancos e Gov.br sempre digitando o endereço manualmente'}
+];
+
+let usuarios=[
+  {id:1,nome:'Maria das Dores',cpf:'***.567.***-12',email:'maria.dores@gmail.com',tel:'(62) 99999-1111',cidade:'Goiânia - GO',risco:'alto',obs:'Idosa, já sofreu tentativa de golpe do INSS. Prioridade de contato.',contas:['google','facebook','whatsapp'],govs:['govbr','inss'],checks:{senha:false,mfa:false,recovery:true,activity:false},alertas:2},
+  {id:2,nome:'João Batista',cpf:'***.234.***-34',email:'joao.b@hotmail.com',tel:'(11) 98888-2222',cidade:'São Paulo - SP',risco:'medio',obs:'',contas:['google','microsoft','amazon'],govs:['govbr','receita'],checks:{senha:true,mfa:false,recovery:true,activity:true},alertas:1},
+  {id:3,nome:'Ana Luiza',cpf:'***.890.***-56',email:'analuiza@gmail.com',tel:'(21) 97777-3333',cidade:'Rio de Janeiro - RJ',risco:'baixo',obs:'',contas:['google','instagram','twitter','nubank'],govs:['govbr'],checks:{senha:true,mfa:true,recovery:true,activity:true},alertas:0},
+  {id:4,nome:'Carlos Mendes',cpf:'***.456.***-78',email:'carlos.m@yahoo.com.br',tel:'(85) 96666-4444',cidade:'Fortaleza - CE',risco:'alto',obs:'Usa muito Mercado Livre e WhatsApp. Nunca mudou senhas.',contas:['facebook','instagram','whatsapp','mercadolivre'],govs:['govbr','caixa','fgts'],checks:{senha:false,mfa:false,recovery:false,activity:false},alertas:4}
+];
+let nextId=5;
+let enviados=[];
+let totalAlertas=7;
+let checkDone=new Array(CHECKLIST.length).fill(false);
+
+const MSGS={
+  golpe:u=>`⚠️ *ALERTA DE SEGURANÇA — GuardaContas*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nIdentificamos um novo golpe em circulação na sua região.\n\n🚫 NUNCA forneça sua senha, código SMS ou acesso remoto ao seu dispositivo para ninguém — mesmo que digam ser do banco, INSS ou governo.\n\n📞 Em caso de dúvida, ligue para o número oficial da instituição — nunca para o número que te ligou.\n\n🔒 Fique atento e se proteja!\n\nEquipe GuardaContas`,
+  senha:u=>`🔑 *ALERTA — Troque sua senha agora*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nPor segurança, recomendamos que você troque suas senhas imediatamente.\n\n✅ Use senhas longas com letras, números e símbolos.\n✅ Nunca repita a mesma senha em sites diferentes.\n✅ Considere usar um gerenciador de senhas.\n\nPrecisa de ajuda? Entre em contato conosco.\n\nEquipe GuardaContas`,
+  '2fa':u=>`🛡️ *ATIVE O 2FA — Proteção extra urgente*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nSua conta ainda não tem autenticação de dois fatores (2FA) ativa.\n\nIsso significa que se alguém descobrir sua senha, ainda poderá acessar tudo. Com o 2FA ativo, mesmo que descubram sua senha, não conseguirão entrar.\n\n📱 Ative agora nas configurações de segurança do serviço.\n\nEquipe GuardaContas`,
+  vazamento:u=>`🚨 *DADOS VAZADOS DETECTADOS*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nIdentificamos que seus dados podem ter aparecido em um vazamento recente na internet.\n\nRecomendamos IMEDIATAMENTE:\n• Trocar todas as suas senhas\n• Ativar autenticação em dois fatores\n• Monitorar movimentações bancárias\n• Verificar em: haveibeenpwned.com\n\nEquipe GuardaContas`,
+  gov:u=>`🏛️ *ALERTA — Fraude em conta GOV*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nEstão circulando golpes se passando pelo Gov.br e INSS.\n\n🚫 Nenhum funcionário do governo pedirá:\n• Sua senha ou código de verificação\n• Acesso remoto ao seu celular/computador\n• Transferências PIX para "regularizar" benefícios\n\n✅ Acesse sempre pelo site oficial: gov.br\n\nEquipe GuardaContas`,
+  pix:u=>`💸 *ALERTA — Golpe do PIX*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nIdentificamos tentativas de golpe do PIX na sua região.\n\n🚫 NUNCA faça PIX por pedido de familiares via WhatsApp sem confirmar por ligação direta à pessoa.\n\n⚠️ Verifique SEMPRE o destinatário antes de confirmar qualquer transferência.\n\n📞 Em caso de golpe, registre B.O. imediatamente e entre em contato com seu banco.\n\nEquipe GuardaContas`,
+  phishing:u=>`📧 *ALERTA — E-mail / link falso*\n\nOlá, ${u.nome.split(' ')[0]}!\n\nEstão circulando e-mails falsos se passando por bancos, Correios e Receita Federal.\n\n🚫 Não clique em links recebidos por e-mail ou SMS.\n✅ Acesse o site do banco ou serviço digitando o endereço manualmente.\n✅ Verifique sempre o remetente real do e-mail.\n\nEquipe GuardaContas`,
+  custom:(u,msg)=>`📢 *Comunicado — GuardaContas*\n\nOlá, ${u.nome.split(' ')[0]}!\n\n${msg||'...'}\n\nFique seguro!\nEquipe GuardaContas`
+};
+
+function scoreUser(u){
+  let ok=Object.values(u.checks).filter(Boolean).length;
+  let base=Math.round((ok/4)*100);
+  if(u.risco==='alto') base=Math.max(base-20,0);
+  if(u.risco==='baixo') base=Math.min(base+10,100);
+  return base;
+}
+function rCls(r){return r==='alto'?'danger':r==='medio'?'warn':'ok'}
+function avCls(u){let s=scoreUser(u);return s>=70?'av-green':s>=40?'av-warn':'av-danger'}
+function initials(nome){return nome.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase()}
+function sBar(s){let c=s>=70?'#22c55e':s>=40?'#d97706':'#dc2626';return`<div class="risk-bar"><div class="risk-fill" style="width:${s}%;background:${c}"></div></div>`}
+function rLabel(r){return r==='alto'?'Risco alto':r==='medio'?'Risco médio':'Risco baixo'}
+
+function renderPainel(){
+  document.getElementById('m-total').textContent=usuarios.length;
+  document.getElementById('m-risco').textContent=usuarios.filter(u=>u.risco==='alto').length;
+  document.getElementById('m-alertas').textContent=totalAlertas;
+  document.getElementById('m-2fa').textContent=usuarios.filter(u=>!u.checks.mfa).length;
+  document.getElementById('m-gov').textContent=usuarios.reduce((a,u)=>a+u.govs.length,0);
+  let da=document.getElementById('painel-alertas');da.innerHTML='';
+  let sem2fa=usuarios.filter(u=>!u.checks.mfa);
+  let semSenha=usuarios.filter(u=>!u.checks.senha);
+  let alto=usuarios.filter(u=>u.risco==='alto');
+  if(!sem2fa.length&&!semSenha.length&&!alto.length){da.innerHTML='<div class="alert-item alert-s"><i class="ti ti-shield-check" style="font-size:20px;color:var(--success);flex-shrink:0"></i><div class="alert-txt ats"><strong>Tudo certo!</strong> Nenhum alerta crítico no momento.</div></div>';return;}
+  if(sem2fa.length) da.innerHTML+=aHtml('d','ti-device-mobile-off',`<strong>${sem2fa.length} usuário(s) sem 2FA:</strong> ${sem2fa.map(u=>u.nome.split(' ')[0]).join(', ')} — alto risco de invasão de conta.`);
+  if(semSenha.length) da.innerHTML+=aHtml('d','ti-key-off',`<strong>${semSenha.length} usuário(s) com senha fraca/reutilizada:</strong> ${semSenha.map(u=>u.nome.split(' ')[0]).join(', ')}.`);
+  if(alto.length) da.innerHTML+=aHtml('w','ti-user-exclamation',`<strong>Perfil alto risco:</strong> ${alto.map(u=>u.nome.split(' ')[0]).join(', ')} — priorize o contato e orientação.`);
+  let pu=document.getElementById('painel-users');pu.innerHTML='';
+  usuarios.forEach(u=>{
+    let s=scoreUser(u);
+    pu.innerHTML+=`<div class="card"><div class="card-head" onclick="openTab('usuarios')">
+      <div class="avatar ${avCls(u)}">${initials(u.nome)}</div>
+      <div style="flex:1;min-width:0"><div class="uname">${u.nome}</div><div class="uinfo">${u.email} · ${u.cidade}</div>${sBar(s)}</div>
+      <span class="badge b-${rCls(u.risco)}">${rLabel(u.risco)}</span>
+      ${u.alertas>0?`<span class="badge b-danger" style="margin-left:6px">${u.alertas} alerta${u.alertas>1?'s':''}</span>`:''}
+    </div></div>`;
+  });
+}
+
+function renderUsuarios(){
+  let c=document.getElementById('lista-usuarios');c.innerHTML='';
+  if(!usuarios.length){c.innerHTML='<div class="empty"><i class="ti ti-users" style="font-size:32px;display:block;margin-bottom:10px"></i>Nenhum usuário cadastrado. Use a aba Cadastrar.</div>';return;}
+  usuarios.forEach(u=>{
+    let s=scoreUser(u);
+    let d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="card-head" onclick="toggleCard(${u.id})">
+      <div class="avatar ${avCls(u)}">${initials(u.nome)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="uname">${u.nome}</div>
+        <div class="uinfo"><i class="ti ti-mail" style="font-size:12px;margin-right:3px"></i>${u.email} &nbsp;·&nbsp; <i class="ti ti-phone" style="font-size:12px;margin-right:3px"></i>${u.tel}</div>
+      </div>
+      <span class="badge b-${rCls(u.risco)}" style="margin-right:6px">${rLabel(u.risco)}</span>
+      <span class="badge b-gray">${s}% seguro</span>
+      <i class="ti ti-chevron-down" style="font-size:14px;color:var(--text2);margin-left:8px"></i>
+    </div>
+    <div class="card-body" id="body-${u.id}">
+      <div class="row2">
+        <div><div class="field-label">CPF</div><div class="field-val">${u.cpf}</div></div>
+        <div><div class="field-label">Cidade</div><div class="field-val">${u.cidade}</div></div>
+        <div><div class="field-label">WhatsApp</div><div class="field-val">${u.tel||'—'}</div></div>
+        <div><div class="field-label">Alertas enviados</div><div class="field-val">${u.alertas}</div></div>
+      </div>
+      ${sBar(s)}
+      <div style="font-size:12px;color:var(--text2);margin-top:4px;margin-bottom:12px">Score de segurança: ${s}%</div>
+      <div class="slbl" style="margin-top:0">Contas monitoradas</div>
+      ${u.contas.length?u.contas.map(id=>{let sv=SVCS.find(x=>x.id===id)||{name:id,icon:'ti-world'};return`<div class="acc-row"><i class="ti ${sv.icon}" style="font-size:14px;width:20px"></i><span>${sv.name}</span></div>`}).join(''):'<div class="tip">Nenhuma conta cadastrada.</div>'}
+      <div class="slbl">Portais GOV</div>
+      ${u.govs.length?u.govs.map(id=>{let gv=GOVS.find(x=>x.id===id)||{name:id};return`<div class="acc-row govrow"><i class="ti ti-building-bank" style="font-size:14px;width:20px;color:var(--info)"></i><span>${gv.name}</span></div>`}).join(''):'<div class="tip">Nenhum portal GOV cadastrado.</div>'}
+      <div class="slbl">Status de segurança</div>
+      <div class="check-row">
+        <span class="chk ${u.checks.senha?'chk-ok':'chk-no'}" onclick="toggle(${u.id},'senha')"><i class="ti ti-${u.checks.senha?'check':'x'}" style="font-size:10px"></i> Senha forte</span>
+        <span class="chk ${u.checks.mfa?'chk-ok':'chk-no'}" onclick="toggle(${u.id},'mfa')"><i class="ti ti-${u.checks.mfa?'check':'x'}" style="font-size:10px"></i> 2FA ativo</span>
+        <span class="chk ${u.checks.recovery?'chk-ok':'chk-no'}" onclick="toggle(${u.id},'recovery')"><i class="ti ti-${u.checks.recovery?'check':'x'}" style="font-size:10px"></i> Recuperação ok</span>
+        <span class="chk ${u.checks.activity?'chk-ok':'chk-no'}" onclick="toggle(${u.id},'activity')"><i class="ti ti-${u.checks.activity?'check':'x'}" style="font-size:10px"></i> Atividade normal</span>
+      </div>
+      ${u.obs?`<div style="font-size:12px;color:var(--text2);background:var(--bg2);padding:10px 12px;border-radius:var(--radius);margin-top:6px;border-left:3px solid var(--warn)"><i class="ti ti-notes" style="margin-right:5px"></i>${u.obs}</div>`:''}
+      <div class="btn-row">
+        <button class="btn btn-danger" onclick="alertarU(${u.id})"><i class="ti ti-bell-ringing"></i> Alertar agora</button>
+        <button class="btn btn-info" onclick="irEnviar(${u.id})"><i class="ti ti-send"></i> Enviar mensagem</button>
+        <button class="btn btn-success" onclick="toggle(${u.id},'mfa')"><i class="ti ti-device-mobile-check"></i> Marcar 2FA</button>
+        <button class="btn btn-gray" onclick="removerU(${u.id})"><i class="ti ti-trash"></i> Remover</button>
+      </div>
+    </div>`;
+    c.appendChild(d);
+  });
+}
+
+function renderAlertas(){
+  let c=document.getElementById('todos-alertas');c.innerHTML='';
+  usuarios.forEach(u=>{
+    if(!u.checks.mfa) c.innerHTML+=aHtml('d','ti-device-mobile-off',`<strong>${u.nome}:</strong> 2FA não ativado — conta vulnerável a invasões.`);
+    if(!u.checks.senha) c.innerHTML+=aHtml('d','ti-key-off',`<strong>${u.nome}:</strong> Senha fraca ou reutilizada.`);
+    if(!u.checks.recovery) c.innerHTML+=aHtml('w','ti-mail-off',`<strong>${u.nome}:</strong> E-mail/telefone de recuperação não verificado.`);
+    if(!u.checks.activity) c.innerHTML+=aHtml('w','ti-eye-off',`<strong>${u.nome}:</strong> Atividade de acesso não monitorada.`);
+    if(u.risco==='alto') c.innerHTML+=aHtml('w','ti-user-exclamation',`<strong>${u.nome}:</strong> Perfil de risco alto — prioridade de contato.`);
+    u.govs.forEach(g=>{
+      if(g==='govbr'||g==='inss'){let gv=GOVS.find(x=>x.id===g);c.innerHTML+=aHtml('i','ti-building-bank',`<strong>${u.nome}:</strong> Usa ${gv?gv.name:g} — orientar sobre golpes em portais do governo.`);}
+    });
+  });
+  if(!c.innerHTML) c.innerHTML='<div class="alert-item alert-s"><i class="ti ti-shield-check" style="font-size:20px;color:var(--success)"></i><div class="alert-txt ats">Nenhum alerta ativo.</div></div>';
+}
+
+function aHtml(t,icon,msg){
+  return`<div class="alert-item alert-${t}"><i class="ti ${icon}" style="font-size:18px;color:var(--${t==='d'?'danger':t==='w'?'warn':t==='s'?'success':'info'});flex-shrink:0"></i><div class="alert-txt at${t}">${msg}</div></div>`;
+}
+
+function renderGolpes(){
+  let c=document.getElementById('scams-container');c.innerHTML='';
+  SCAMS.forEach(s=>{c.innerHTML+=`<div class="scam-card"><div class="scam-title"><i class="ti ${s.icon}"></i>${s.title}</div><div class="scam-desc">${s.desc}</div></div>`;});
+  let cl=document.getElementById('checklist-container');cl.innerHTML='';
+  CHECKLIST.forEach((item,i)=>{
+    let done=checkDone[i];
+    cl.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="toggleCheck(${i})">
+      <i class="ti ${done?'ti-circle-check':'ti-circle'}" style="font-size:20px;color:${done?'var(--success)':'var(--text3)'};flex-shrink:0"></i>
+      <div>
+        <div style="font-size:13px;${done?'text-decoration:line-through;color:var(--text2)':''}"><i class="ti ${item.icon}" style="font-size:13px;margin-right:5px;vertical-align:-2px"></i>${item.text}</div>
+      </div>
+    </div>`;
+    if(i===CHECKLIST.length-1) cl.querySelector('div:last-child').style.borderBottom='none';
+  });
+}
+
+function toggleCheck(i){checkDone[i]=!checkDone[i];renderGolpes();}
+
+function renderCadastroForm(){
+  let cc=document.getElementById('contas-check');cc.innerHTML='';
+  SVCS.forEach(s=>{cc.innerHTML+=`<label class="svc-lbl"><input type="checkbox" value="${s.id}" name="svc"> <i class="ti ${s.icon}"></i> ${s.name}</label>`;});
+  let gc=document.getElementById('gov-check');gc.innerHTML='';
+  GOVS.forEach(g=>{gc.innerHTML+=`<label class="svc-lbl"><input type="checkbox" value="${g.id}" name="gov"> <i class="ti ti-building-bank" style="color:var(--info)"></i> ${g.name}</label>`;});
+}
+
+function cadastrarUsuario(){
+  let nome=document.getElementById('f-nome').value.trim();
+  let email=document.getElementById('f-email').value.trim();
+  if(!nome||!email){alert('Preencha ao menos nome e e-mail.');return;}
+  let u={
+    id:nextId++,
+    nome,email,
+    cpf:document.getElementById('f-cpf').value.trim()||'Não informado',
+    tel:document.getElementById('f-tel').value.trim()||'Não informado',
+    cidade:document.getElementById('f-cidade').value.trim()||'Não informada',
+    risco:document.getElementById('f-risco').value,
+    obs:document.getElementById('f-obs').value.trim(),
+    contas:[...document.querySelectorAll('input[name="svc"]:checked')].map(x=>x.value),
+    govs:[...document.querySelectorAll('input[name="gov"]:checked')].map(x=>x.value),
+    checks:{senha:false,mfa:false,recovery:false,activity:false},
+    alertas:0
+  };
+  usuarios.push(u);
+  document.getElementById('f-nome').value='';document.getElementById('f-email').value='';
+  document.getElementById('f-cpf').value='';document.getElementById('f-tel').value='';
+  document.getElementById('f-cidade').value='';document.getElementById('f-obs').value='';
+  document.querySelectorAll('input[name="svc"],input[name="gov"]').forEach(x=>x.checked=false);
+  let t=document.getElementById('toast-cad');t.style.display='block';setTimeout(()=>t.style.display='none',2500);
+  renderPainel();updateDest();
+}
+
+function updateDest(){
+  let s=document.getElementById('dest-select');let cur=s.value;
+  s.innerHTML=usuarios.map(u=>`<option value="${u.id}">${u.nome} — ${u.tel}</option>`).join('');
+  if(cur) s.value=cur;
+  previewMsg();
+}
+
+function previewMsg(){
+  let uid=parseInt(document.getElementById('dest-select').value);
+  let tipo=document.getElementById('tipo-select').value;
+  let u=usuarios.find(x=>x.id===uid);
+  document.getElementById('custom-msg-wrap').style.display=tipo==='custom'?'block':'none';
+  if(!u){document.getElementById('msg-preview').textContent='Selecione um usuário.';return;}
+  let msg=tipo==='custom'?MSGS.custom(u,document.getElementById('custom-msg').value):(MSGS[tipo]||MSGS.golpe)(u);
+  document.getElementById('msg-preview').textContent=msg;
+}
+
+function simEnviar(canal){
+  let uid=parseInt(document.getElementById('dest-select').value);
+  let tipo=document.getElementById('tipo-select').value;
+  let u=usuarios.find(x=>x.id===uid);
+  if(!u) return;
+  u.alertas++;totalAlertas++;
+  let data=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  enviados.unshift({nome:u.nome,canal,tipo,data,tel:u.tel,email:u.email});
+  renderHistorico();
+  let t=document.getElementById('toast-send');
+  t.innerHTML=`<i class="ti ti-check"></i> Mensagem enviada para ${u.nome} via ${canal==='whatsapp'?'WhatsApp':'E-mail'}! (${canal==='whatsapp'?u.tel:u.email})`;
+  t.style.display='block';setTimeout(()=>t.style.display='none',4000);
+  renderPainel();
+}
+
+function renderHistorico(){
+  let c=document.getElementById('hist-container');
+  if(!enviados.length){c.innerHTML='<div class="tip">Nenhum comunicado enviado ainda.</div>';return;}
+  c.innerHTML=enviados.slice(0,10).map(h=>`
+    <div class="hist-row">
+      <i class="ti ti-${h.canal==='whatsapp'?'brand-whatsapp':'mail'}" style="font-size:16px;color:var(--${h.canal==='whatsapp'?'success':'info'})"></i>
+      <div style="flex:1"><strong>${h.nome}</strong> — ${h.tipo}</div>
+      <div style="color:var(--text2)">${h.canal==='whatsapp'?h.tel:h.email}</div>
+      <div style="color:var(--text3);min-width:80px;text-align:right">${h.data}</div>
+    </div>`).join('');
+}
+
+function toggleCard(id){let b=document.getElementById('body-'+id);if(b)b.classList.toggle('open');}
+function toggle(id,key){let u=usuarios.find(x=>x.id===id);if(u){u.checks[key]=!u.checks[key];renderUsuarios();renderPainel();document.getElementById('m-2fa').textContent=usuarios.filter(x=>!x.checks.mfa).length;}}
+function alertarU(id){let u=usuarios.find(x=>x.id===id);if(!u)return;u.alertas++;totalAlertas++;enviados.unshift({nome:u.nome,canal:'whatsapp',tipo:'golpe',data:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),tel:u.tel,email:u.email});renderHistorico();renderUsuarios();renderPainel();alert(`Alerta de segurança enviado para ${u.nome} (${u.tel})`);}
+function irEnviar(id){openTab('enviar');let s=document.getElementById('dest-select');s.value=id;previewMsg();}
+function removerU(id){if(!confirm('Remover este usuário?'))return;usuarios=usuarios.filter(u=>u.id!==id);renderPainel();renderUsuarios();updateDest();}
+
+function openTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('tab-'+name).classList.add('on');
+  document.querySelectorAll('.tab').forEach(t=>{if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+name+"'"))t.classList.add('on');});
+  if(name==='alertas') renderAlertas();
+  if(name==='usuarios') renderUsuarios();
+  if(name==='golpes') renderGolpes();
+}
+
+renderPainel();renderUsuarios();renderGolpes();renderCadastroForm();updateDest();renderHistorico();
+</script>
+</body>
+</html>
